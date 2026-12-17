@@ -26,7 +26,9 @@
     "colors",
     "logs"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
@@ -41,14 +43,25 @@
         "title": "Open Preview to the Side",
         "category": "ANSI Text",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "iliazeus.vscode-ansi.showRaw",
+        "title": "View Raw / Edit",
+        "category": "ANSI Text",
+        "icon": "$(code)"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "iliazeus.vscode-ansi.showPrettyToSide",
-          "alt": "iliazeus.vscode-ansi.showPretty",
-          "when": "editorLangId == ansi",
+          "command": "iliazeus.vscode-ansi.showPretty",
+          "alt": "iliazeus.vscode-ansi.showPrettyToSide",
+          "when": "editorLangId == ansi || iliazeus.vscode-ansi.canPreview",
+          "group": "navigation"
+        },
+        {
+          "command": "iliazeus.vscode-ansi.showRaw",
+          "when": "resourceScheme == iliazeus.vscode-ansi.pretty",
           "group": "navigation"
         }
       ]
@@ -58,15 +71,31 @@
         "command": "iliazeus.vscode-ansi.showPretty",
         "key": "shift+ctrl+v",
         "mac": "shift+cmd+v",
-        "when": "editorLangId == ansi"
+        "when": "editorLangId == ansi || iliazeus.vscode-ansi.canPreview"
       },
       {
         "command": "iliazeus.vscode-ansi.showPrettyToSide",
         "key": "ctrl+k v",
         "mac": "cmd+k v",
-        "when": "editorLangId == ansi"
+        "when": "editorLangId == ansi || iliazeus.vscode-ansi.canPreview"
       }
     ],
+    "configuration": {
+      "title": "ANSI Colors",
+      "properties": {
+        "iliazeus.vscode-ansi.autoPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically open ANSI-escaped files in clean preview mode in the active tab."
+        },
+        "iliazeus.vscode-ansi.maxAutoPreviewSizeMB": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0.1,
+          "description": "Maximum file size in megabytes for automatic ANSI preview redirect."
+        }
+      }
+    },
     "languages": [
       {
         "id": "ansi",
@@ -88,7 +117,8 @@
     "watch": "tsc -watch -p ./",
     "pretest": "yarn run compile && yarn run lint",
     "test": "node ./out/test/runTest.js",
-    "deploy": "vsce publish --yarn"
+    "deploy": "vsce publish --yarn",
+    "test:unit": "mocha -u tdd ./out/test/unit.test.js"
   },
   "devDependencies": {
     "@types/glob": "^7.1.1",
